@@ -1,0 +1,1729 @@
+{
+  "name": "Assessment 3 - Enrichment Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f293af5a-4e33-44a6-a451-4eefde92742a",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2068195225,
+          "mode": "list",
+          "cachedResultName": "Source_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=2068195225"
+        },
+        "options": {}
+      },
+      "id": "012130ab-628e-428d-9937-610c8dd1b514",
+      "name": "Read Source Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -896,
+        352
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7001ab4-cf8c-4ce9-b19b-fe7752aad03f",
+              "name": "run_id",
+              "value": "={{ $json.row_number }}",
+              "type": "string"
+            },
+            {
+              "id": "c99c1b57-a3fc-42f8-9456-e4a80893c727",
+              "name": "source_key",
+              "value": "google_sheets:source_contacts",
+              "type": "string"
+            },
+            {
+              "id": "6cc9e5ca-4bf0-4e42-a770-f4f505604eee",
+              "name": "record_key",
+              "value": "={{ (\n($json['LinkedIn URL'] || $json.linkedin_url || '') +\n'|' +\n($json['Full Name'] || $json.full_name || '')\n).replace(/\\s+/g,'').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "562888ca-ec37-43c9-a450-b67f8db482fe",
+              "name": "processed_at",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "ff6be140-4efd-4bac-81f5-04abc49b4bb0",
+              "name": "contact_name_input",
+              "value": "={{ ($json[\"Full Name\"] || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "fbaea50a-8cf6-40c5-a6b7-fbbeeeea85ac",
+              "name": "retry_count",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "655cb003-6dcb-4b80-91e8-7cd49aec6499",
+              "name": "email_input",
+              "value": "={{ (($json.Email || $json.email || '') + '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "7111f084-1970-4491-ae16-2ceb7162a3e4",
+              "name": "contact_input",
+              "value": "={{ (($json.Contact || $json.contact || $json.phone || '') + '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "528622cf-4c91-421a-b511-e9d8f5bb1ccb",
+              "name": "company_input",
+              "value": "={{ (($json.Company || $json.company || '') + '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b1c07244-2694-43e5-b74a-5f3a1a961b40",
+              "name": "role_input",
+              "value": "={{ (($json['Current Role'] || $json.current_role || $json.job_title || '') + '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "bb0189cd-7ee1-49e5-aaa8-a2c734a299af",
+              "name": "location_input",
+              "value": "={{ (($json.Location || $json.location || '') + '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "81d838d8-def7-4d3d-965c-007fc52e7d7a",
+              "name": "=linkedin_url_input",
+              "value": "={{ ($json[\"LinkedIn URL\"] || '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "82a6901b-d604-451e-9396-eaaf17f9162c",
+      "name": "Set Run Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -656,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "21ac3d99-3418-48b1-8773-5e3fe46666e2",
+              "leftValue": "={{ !!(($json.linkedin_url_input || '').trim()) || !!(($json.contact_name_input || '').trim()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "35eced0d-26b8-4b3a-a375-eabcf112f679",
+      "name": "IF Source Row Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 220892941,
+          "mode": "list",
+          "cachedResultName": "Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=220892941"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "source_key": "={{ $json.source_key }}",
+            "record_key": "__RUN__",
+            "status": "failure",
+            "processed_at": "={{ $now }}",
+            "retry_count": "0",
+            "error_message": "Source sheet row is empty or invalid"
+          },
+          "matchingColumns": [
+            "run_id"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ca85a72a-6046-4b14-bf44-32b59a1bf0ff",
+      "name": "Log Invalid Source",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -176,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 220892941,
+          "mode": "list",
+          "cachedResultName": "Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=220892941"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.row_number }}",
+            "source_key": "={{ $json.source_key }}",
+            "record_key": "={{ ( ($json['LinkedIn URL'] || $json.linkedin_url || '') + '|' + ($json['Full Name'] || $json.full_name || '') ).toLowerCase().trim() }}",
+            "status": "run_started",
+            "processed_at": "={{ $now }}",
+            "retry_count": 0
+          },
+          "matchingColumns": [
+            "run_id"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9bb3568d-0971-4c20-8c0d-7dc557d890cf",
+      "name": "Log Run Started",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -16,
+        176
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e94dfb4f-2284-4e58-8616-4a5606ddab5e",
+      "name": "Split in Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        528,
+        288
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "1cd92041-7e31-4dc2-a5be-4233f90c06b6",
+              "leftValue": "={{ !!$json.record_key }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "60d5c769-61d4-443b-9e1a-2426a7b90ff1",
+      "name": "IF Contact Duplicate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        240
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 220892941,
+          "mode": "list",
+          "cachedResultName": "Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=220892941"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "source_key": "={{ $json.source_key }}",
+            "record_key": "={{ $json.record_key }}",
+            "status": "duplicate",
+            "processed_at": "={{ $now }}",
+            "retry_count": 0,
+            "error_message": "Duplicate contact detected before save"
+          },
+          "matchingColumns": [
+            "run_id"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2ee04744-48be-4ac3-81b5-022c166fba3e",
+      "name": "Log Duplicate Contact",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1536,
+        16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "unit": "seconds"
+      },
+      "id": "33de31c2-a23e-4f92-85d0-d5c2a20c233a",
+      "name": "Wait Before Fetch",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        304
+      ],
+      "webhookId": "0da9f314-e96c-4656-82ba-39cdd4846c23"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 220892941,
+          "mode": "list",
+          "cachedResultName": "Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=220892941"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "source_key": "={{ $json.source_key }}",
+            "record_key": "={{ $json.record_key }}",
+            "status": "failure",
+            "processed_at": "={{ $now }}",
+            "retry_count": 2,
+            "error_message": "Enrichment failed after maximum retries"
+          },
+          "matchingColumns": [
+            "run_id"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "48207e00-096b-4ff7-a2d6-c9ac3d8f1647",
+      "name": "Log Fetch Failure",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2736,
+        512
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22265c11-2a31-44da-9806-97941e2e74ec",
+              "name": "Full Name",
+              "value": "={{ $json.firstName }}{{ $json.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "16599b9e-870f-4f9d-91fd-b8c49c65d91d",
+              "name": "LinkedIn URL",
+              "value": "={{ $json.linkedinUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "0255620b-36ec-47f4-8923-8f95c90bb764",
+              "name": "Email",
+              "value": "={{ (($json.Email || $json.email || '') + '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "2758cbf3-0c96-4c8f-aab3-87f28d53792e",
+              "name": "Contact",
+              "value": "={{ (($json.Contact || $json.contact || $json.phone || '') + '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "191dc111-03ac-41da-bbb8-9f95ad02c91d",
+              "name": "Location",
+              "value": "={{ $json.profileLocales[0].country }}",
+              "type": "string"
+            },
+            {
+              "id": "c0b70718-14f1-4407-827e-0b52160b9117",
+              "name": "Current Role",
+              "value": "={{ $json.companyName || '' }}{{ $json.currentPosition[0].position }}",
+              "type": "string"
+            },
+            {
+              "id": "62e84c5e-2c74-4f29-a19d-07287dd0299d",
+              "name": "Company",
+              "value": "={{ $json.currentPosition[0].companyUniversalName }}",
+              "type": "string"
+            },
+            {
+              "id": "77839d1c-468f-4c4f-baec-7bf5409cba0e",
+              "name": "Education",
+              "value": "={{ Array.isArray($json.educations)\n? $json.educations.map(e => e.schoolName).join(', ')\n: '' }}{{ $json.profileTopEducation[0].degree }}",
+              "type": "string"
+            },
+            {
+              "id": "5c1aa865-8799-41e1-b1f1-b714aee2f2f9",
+              "name": "Skill",
+              "value": "={{ Array.isArray($json.skills) ? $json.skills.join(', ') : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8efab62d-93ea-46c4-804e-2174486673f2",
+              "name": "Certificate",
+              "value": "={{ Array.isArray($json.certifications)\n? $json.certifications.join(', ')\n: '' }}",
+              "type": "string"
+            },
+            {
+              "id": "11c469c3-3ed5-45ad-aadf-db999b1a1ab1",
+              "name": "Experience",
+              "value": "={{ Array.isArray($json.experiences)\n? $json.experiences.map(e => e.title).join(', ')\n: '' }}",
+              "type": "string"
+            },
+            {
+              "id": "408f39a8-9426-4e28-ac33-d34902eb5351",
+              "name": "run_id",
+              "value": "={{ $json.run_id || ('run_' + $execution.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "cec372b2-da15-4cf5-ac1b-7d28a94d94de",
+              "name": "source_key",
+              "value": "={{ $json.source_key || 'google_sheets:source_contacts' }}",
+              "type": "string"
+            },
+            {
+              "id": "c8b0c673-e5b6-468c-91ab-eeddfdb48d41",
+              "name": " record_key",
+              "value": "={{ $item(0).$node[\"Set Run Context\"].json.record_key || (($item(0).$node[\"Set Run Context\"].json.linkedin_url_input || $item(0).$node[\"Set Run Context\"].json.contact_name_input || 'unknown') + '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "e315da9d-5efd-4e74-ace4-55805f21b176",
+              "name": " processed_at",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "12fd443a-d6b0-41f7-b257-69aefcb4b989",
+              "name": "retry_count",
+              "value": "={{ $item(0).$node[\"Set Run Context\"].json.retry_count || 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd080781-8798-49a4-adeb-89ab6b0b9b04",
+      "name": "Set Clean Contact",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2752,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "4f6ef344-462e-436a-a265-27a6b41be983",
+              "leftValue": "={{ $json[\"LinkedIn URL\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1178538f-b0dd-4519-9b64-c34744beeb23",
+              "leftValue": "={{ $json[\"Full Name\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "46e16f99-3981-41de-92aa-702e11960b41",
+              "leftValue": "={{ $json.Location }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "17238a4c-3e70-4ed7-9c2f-7b902175bbe6",
+              "leftValue": "={{ $json.run_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "41f06e1f-5ac7-458a-b523-05423b914cf6",
+      "name": "IF Contact Usable",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        208
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 220892941,
+          "mode": "list",
+          "cachedResultName": "Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=220892941"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "source_key": "={{ $json.source_key }}",
+            "record_key": "={{ $json.record_key || 'unknown' }}",
+            "status": "skipped",
+            "processed_at": "={{ $now }}",
+            "retry_count": 0,
+            "error_message": "Contact unusable after transformation"
+          },
+          "matchingColumns": [
+            "run_id"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "eb99c0b6-ed7a-45d2-a689-8ac47a13afa0",
+      "name": "Log Unusable Contact",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        3664,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 957110973,
+          "mode": "list",
+          "cachedResultName": "Clean_Output_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=957110973"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $json[\"Full Name\"] }}",
+            "LinkedIn URL": "={{ $json[\"LinkedIn URL\"] }}",
+            "Email": "={{ $json.Email || \"\" }}",
+            "Contact": "={{ $json.Contact || \"\" }}",
+            "Company": "={{ $json.Company }}",
+            "Current Role": "={{ $json[\"Current Role\"] }}",
+            "Education": "={{ $json.Education || \"\" }}",
+            "Skill": "={{ $json.Skill || \"\" }}",
+            "Certificate": "={{ $json.Certificate || \"\" }}",
+            "Experience": "={{ $json.Experience || \"\" }}",
+            "Location": "={{ $json.Location }}"
+          },
+          "matchingColumns": [
+            "LinkedIn URL"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn URL",
+              "displayName": "LinkedIn URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current Role",
+              "displayName": "Current Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Education",
+              "displayName": "Education",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skill",
+              "displayName": "Skill",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Certificate",
+              "displayName": "Certificate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ac55f1ab-00bd-4437-bc4e-57cf0bfdb8dc",
+      "name": "Write Clean Output",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        3664,
+        272
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1408758762,
+          "mode": "list",
+          "cachedResultName": "Contact_Registry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=1408758762"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "source_key": "={{ $json.source_key }}",
+            "record_key": "={{ $json.record_key }}",
+            "status": "success",
+            "processed_at": "={{ $now }}",
+            "retry_count": "={{ $json.retry_count || 0 }}"
+          },
+          "matchingColumns": [
+            "record_key"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "46cc2732-7408-41f6-ba9f-65f46586c3b1",
+      "name": "Upsert Contact Registry",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        3904,
+        272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 220892941,
+          "mode": "list",
+          "cachedResultName": "Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13WUihIpbWZjIWvz1UKOum1MHP7N-qbb6VoglcfIW2GU/edit#gid=220892941"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "=$node[\"Set Run Context\"].json.run_id",
+            "source_key": "=$node[\"Set Run Context\"].json.source_key",
+            "record_key": "=$node[\"Set Run Context\"].json.record_key",
+            "status": "success",
+            "processed_at": "={{ $now }}",
+            "retry_count": "={{ $json.retry_count || 0 }}"
+          },
+          "matchingColumns": [
+            "record_key"
+          ],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_key",
+              "displayName": "source_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "record_key",
+              "displayName": "record_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "retry_count",
+              "displayName": "retry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c155cc3f-5b68-4d8d-a681-87cdd8045fa2",
+      "name": "Log Success",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        4144,
+        272
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GwNWSuPenNn5mlQh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "LpVuK3Zozwuipa5bp",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Profile Scraper + Email ✅ No Cookies (harvestapi/linkedin-profile-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/LpVuK3Zozwuipa5bp/input"
+        },
+        "customBody": "={\n  \"urls\": [\n    \"{{ $json.linkedin_url_input }}\"\n  ]\n}",
+        "timeout": 300
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        128
+      ],
+      "id": "74394d49-3931-468d-a40f-8b12140fd49d",
+      "name": "Run an Actor and get dataset",
+      "alwaysOutputData": true,
+      "credentials": {
+        "apifyApi": {
+          "id": "v8vgpd0EWwY5LGNa",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e3a86eb7-1a37-42cd-abb4-17e085623886",
+              "leftValue": "={{ !!$json.fullName || !!$json.companyName || !!$json.headline }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2368,
+        192
+      ],
+      "id": "2c23ef76-6a10-46d4-9876-cb5e51410f96",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        384
+      ],
+      "id": "6043c621-1c92-4690-83a3-8a446ecfb7c9",
+      "name": "Merge",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Source Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Source Sheet": {
+      "main": [
+        [
+          {
+            "node": "Set Run Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Run Context": {
+      "main": [
+        [
+          {
+            "node": "IF Source Row Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Source Row Valid": {
+      "main": [
+        [
+          {
+            "node": "Log Run Started",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Log Invalid Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Run Started": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split in Batches": {
+      "main": [
+        [],
+        [
+          {
+            "node": "IF Contact Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Contact Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Log Duplicate Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Before Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Duplicate Contact": {
+      "main": [
+        [
+          {
+            "node": "Split in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Fetch": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Fetch Failure": {
+      "main": [
+        [
+          {
+            "node": "Split in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Clean Contact": {
+      "main": [
+        [
+          {
+            "node": "IF Contact Usable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Contact Usable": {
+      "main": [
+        [
+          {
+            "node": "Write Clean Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Unusable Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Unusable Contact": {
+      "main": [
+        [
+          {
+            "node": "Split in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Clean Output": {
+      "main": [
+        [
+          {
+            "node": "Upsert Contact Registry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Contact Registry": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Success": {
+      "main": [
+        [
+          {
+            "node": "Split in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Run Started",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Set Clean Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Fetch Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Split in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ba6dc525-bcfd-46a8-9e8c-5624ea1eedfd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd98a4a5dd9c8bcd01da98b1bd4f68e59c41ff8183527ed818238e086436fca0"
+  },
+  "id": "NhF9MQY8wvFkY4Ry",
+  "tags": []
+}
